@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Linen Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0891b2;
+    --primary-hover: #0e7490;
+    --primary-light: #ecfeff;
+    --primary-dark: #164e63;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --warning: #f59e0b;
+    --warning-light: #fef3c7;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --danger-light: #fee2e2;
+    --info: #3b82f6;
+    --info-light: #dbeafe;
+    --purple: #8b5cf6;
+    --purple-light: #ede9fe;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 2px 8px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.1);
+    --sidebar-w: 260px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'IBM Plex Sans Thai', -apple-system, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: white;
+    border-right: 1px solid var(--gray-200);
+    display: flex; flex-direction: column;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--primary), #06b6d4);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand-name { font-weight: 700; color: var(--gray-900); font-size: 15px; }
+  .brand-sub { font-size: 10px; color: var(--gray-500); font-weight: 500; letter-spacing: 0.05em; }
+
+  .sidebar-nav { flex: 1; padding: 12px 0; }
+  .nav-section-label {
+    padding: 12px 20px 6px;
+    font-size: 11px; font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px;
+    font-size: 14px; font-weight: 500;
+    color: var(--gray-700);
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--gray-50); color: var(--gray-900); }
+  .nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-left-color: var(--primary);
+    font-weight: 600;
+  }
+  .nav-item .icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--gray-500); }
+  .nav-item.active .icon { color: var(--primary); }
+  .nav-item .chevron { margin-left: auto; transition: transform 0.15s; color: var(--gray-400); }
+  .nav-item.open .chevron { transform: rotate(90deg); }
+
+  .nav-submenu { max-height: 0; overflow: hidden; transition: max-height 0.2s; }
+  .nav-item.open + .nav-submenu { max-height: 600px; }
+  .nav-sub {
+    padding: 8px 20px 8px 50px;
+    font-size: 13px; color: var(--gray-600);
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.1s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-sub:hover { background: var(--gray-50); color: var(--gray-900); }
+  .nav-sub.active {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-left-color: var(--primary);
+    font-weight: 600;
+  }
+  .star { color: var(--warning); font-size: 11px; }
+
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--gray-100);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #818cf8, #6366f1);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 13px;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-weight: 600; color: var(--gray-900); font-size: 13px; }
+  .user-role { font-size: 11px; color: var(--gray-500); }
+
+  /* ============ MAIN ============ */
+  .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+  .topbar {
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 40;
+  }
+  .breadcrumb {
+    font-size: 13px; color: var(--gray-500);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .breadcrumb a { color: var(--primary); text-decoration: none; }
+  .breadcrumb .sep { color: var(--gray-300); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--gray-200);
+    background: white;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--gray-600); position: relative;
+  }
+  .icon-btn:hover { background: var(--gray-50); }
+  .notif-dot {
+    position: absolute; top: 8px; right: 8px;
+    width: 8px; height: 8px; background: var(--danger);
+    border-radius: 50%; border: 2px solid white;
+  }
+
+  .content { padding: 24px 32px 48px; }
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
+  }
+  .page-title { font-size: 24px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+  .page-subtitle { color: var(--gray-500); font-size: 14px; }
+
+  /* ============ COMPONENTS ============ */
+  .card {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--gray-900); }
+  .card-subtitle { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+  .card-body { padding: 20px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0 14px; height: 36px;
+    border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    font-family: inherit; cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.12s; white-space: nowrap;
+  }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary { background: white; color: var(--gray-700); border-color: var(--gray-300); }
+  .btn-secondary:hover { background: var(--gray-50); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: var(--danger-hover); }
+  .btn-ghost { background: transparent; color: var(--gray-600); }
+  .btn-ghost:hover { background: var(--gray-100); }
+  .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+  .btn-lg { height: 42px; padding: 0 18px; font-size: 14px; }
+
+  .btn-icon {
+    width: 32px; height: 32px; padding: 0;
+    border-radius: 6px; background: transparent;
+    color: var(--gray-500); border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-icon:hover { background: var(--gray-100); color: var(--gray-800); }
+  .btn-icon.danger:hover { background: var(--danger-light); color: var(--danger); }
+  .btn-icon svg { width: 16px; height: 16px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label { font-size: 13px; font-weight: 500; color: var(--gray-700); }
+  .field-label .required { color: var(--danger); }
+  .input, .select, .textarea {
+    height: 38px; padding: 0 14px;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius);
+    font-size: 13px; font-family: inherit;
+    background: white; color: var(--gray-800);
+    width: 100%;
+  }
+  .textarea { height: auto; padding: 10px 14px; resize: vertical; min-height: 72px; }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(8,145,178,0.1);
+  }
+  .select {
+    appearance: none; padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b7280' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    cursor: pointer;
+  }
+  .input-icon { position: relative; }
+  .input-icon .input { padding-left: 36px; }
+  .input-icon svg {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400); width: 14px; height: 14px;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 12px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .b-info { background: var(--info-light); color: #1e40af; }
+  .b-info .badge-dot { background: var(--info); animation: pulse 1.5s infinite; }
+  .b-success { background: var(--success-light); color: #047857; }
+  .b-success .badge-dot { background: var(--success); }
+  .b-warning { background: var(--warning-light); color: #92400e; }
+  .b-warning .badge-dot { background: var(--warning); }
+  .b-danger { background: var(--danger-light); color: #991b1b; }
+  .b-danger .badge-dot { background: var(--danger); }
+  .b-gray { background: var(--gray-100); color: var(--gray-600); }
+  .b-gray .badge-dot { background: var(--gray-400); }
+  .b-purple { background: var(--purple-light); color: #6d28d9; }
+  .b-purple .badge-dot { background: var(--purple); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .table-wrap { overflow-x: auto; }
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .table th {
+    text-align: left; padding: 10px 14px;
+    font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--gray-600); background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200); white-space: nowrap;
+  }
+  .table td {
+    padding: 12px 14px; border-bottom: 1px solid var(--gray-100);
+    color: var(--gray-700); vertical-align: middle;
+  }
+  .table tr:last-child td { border-bottom: none; }
+  .table tr:hover td { background: var(--gray-50); }
+  .doc-id { font-family: 'SF Mono', Consolas, monospace; font-size: 12px; color: var(--gray-800); font-weight: 500; }
+  .num-cell { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--gray-900); }
+  .date-cell { font-size: 12px; color: var(--gray-600); }
+  .date-cell small { display: block; color: var(--gray-400); font-size: 11px; margin-top: 2px; }
+  .action-cell { display: flex; gap: 2px; }
+
+  /* ============ STATS ============ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+  .stat-card {
+    background: white; border-radius: var(--radius-lg);
+    padding: 18px; border: 1px solid var(--gray-200);
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute;
+    right: -20px; top: -20px;
+    width: 80px; height: 80px;
+    opacity: 0.08; border-radius: 50%;
+    background: var(--primary);
+  }
+  .stat-card.success::before { background: var(--success); }
+  .stat-card.warning::before { background: var(--warning); }
+  .stat-card.danger::before { background: var(--danger); }
+  .stat-card.purple::before { background: var(--purple); }
+  .stat-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 10px;
+    background: var(--primary-light); color: var(--primary);
+  }
+  .stat-card.success .stat-icon { background: var(--success-light); color: var(--success); }
+  .stat-card.warning .stat-icon { background: var(--warning-light); color: #92400e; }
+  .stat-card.danger .stat-icon { background: var(--danger-light); color: var(--danger); }
+  .stat-card.purple .stat-icon { background: var(--purple-light); color: var(--purple); }
+  .stat-label { font-size: 13px; color: var(--gray-600); margin-bottom: 4px; }
+  .stat-value { font-size: 24px; font-weight: 700; color: var(--gray-900); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat-unit { font-size: 13px; color: var(--gray-500); font-weight: 500; margin-left: 4px; }
+  .stat-trend { font-size: 12px; margin-top: 8px; color: var(--gray-500); }
+  .stat-trend .up { color: var(--success); font-weight: 600; }
+  .stat-trend .down { color: var(--danger); font-weight: 600; }
+
+  /* ============ WORKFLOW DIAGRAM ============ */
+  .workflow-card {
+    background: linear-gradient(135deg, #f0f9ff 0%, white 50%);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .workflow-card-title {
+    font-size: 15px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px;
+  }
+  .workflow-card-sub {
+    font-size: 13px; color: var(--gray-500); margin-bottom: 20px;
+  }
+  .wf-steps {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    position: relative;
+  }
+  .wf-step {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .wf-step:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .wf-step.key {
+    border: 2px solid var(--primary);
+    background: linear-gradient(180deg, var(--primary-light), white);
+  }
+  .wf-step.key .wf-step-num { background: var(--primary); color: white; }
+  .wf-step.laundry { background: #f3f4f6; }
+  .wf-step-num {
+    width: 28px; height: 28px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: var(--gray-100);
+    color: var(--gray-600);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .wf-step.done .wf-step-num { background: var(--success); color: white; }
+  .wf-step-label { font-size: 12px; font-weight: 600; color: var(--gray-800); line-height: 1.3; }
+  .wf-step-sub { font-size: 10px; color: var(--gray-500); margin-top: 4px; }
+  .wf-step-badge {
+    position: absolute; top: -8px; right: -8px;
+    background: var(--warning); color: white;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 8px;
+  }
+  .wf-arrow {
+    position: absolute; top: 50%; right: -12px;
+    width: 16px; height: 2px; background: var(--gray-300);
+    transform: translateY(-50%);
+  }
+  .wf-arrow::after {
+    content: ''; position: absolute; right: 0; top: -3px;
+    width: 0; height: 0;
+    border-left: 6px solid var(--gray-300);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+  }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--gray-200);
+    background: var(--gray-50);
+    gap: 12px; flex-wrap: wrap;
+  }
+  .toolbar .left { display: flex; gap: 12px; align-items: center; flex: 1; flex-wrap: wrap; }
+  .toolbar .right { display: flex; gap: 8px; }
+  .toolbar .input, .toolbar .select { height: 34px; font-size: 13px; }
+  .toolbar .input { min-width: 220px; }
+
+  .pagination {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-top: 1px solid var(--gray-200);
+    color: var(--gray-600); font-size: 12px;
+  }
+  .pagination-controls { display: flex; gap: 4px; }
+  .page-btn {
+    min-width: 30px; height: 30px; padding: 0 8px;
+    border: 1px solid var(--gray-200); background: white;
+    border-radius: 6px; cursor: pointer;
+    font-family: inherit; font-size: 12px; color: var(--gray-700);
+  }
+  .page-btn:hover { background: var(--gray-50); }
+  .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ============ DEPT CARDS ============ */
+  .dept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .dept-card {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 14px; background: white;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .dept-card:hover { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,145,178,0.08); }
+  .dept-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .dept-name { font-weight: 600; color: var(--gray-900); font-size: 14px; }
+  .dept-code { font-size: 11px; color: var(--gray-500); font-family: monospace; margin-top: 2px; }
+  .dept-progress { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .dept-progress-bar { height: 100%; background: var(--success); border-radius: 3px; }
+  .dept-stats { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-500); margin-top: 6px; }
+
+  /* ============ SHELF COUNT (KEY SCREEN) ============ */
+  .shelf-count-wrap {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+  }
+  .dept-selector { background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); overflow: hidden; }
+  .dept-selector-header { padding: 14px 16px; border-bottom: 1px solid var(--gray-200); font-weight: 600; font-size: 14px; }
+  .dept-selector-search { padding: 12px 16px; border-bottom: 1px solid var(--gray-100); }
+  .dept-list { max-height: 500px; overflow-y: auto; }
+  .dept-list-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: all 0.1s;
+  }
+  .dept-list-item:hover { background: var(--gray-50); }
+  .dept-list-item.active {
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary);
+    padding-left: 13px;
+  }
+  .dept-list-item .name { font-weight: 500; color: var(--gray-800); font-size: 13px; }
+  .dept-list-item .meta { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+  .count-input {
+    width: 100px; height: 38px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    border: 2px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 0 8px;
+    font-family: 'SF Mono', Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,145,178,0.1); }
+  .count-input.error { border-color: var(--danger); }
+
+  .stepper {
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .stepper button {
+    width: 32px; height: 32px;
+    border: 1px solid var(--gray-300);
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--gray-600);
+  }
+  .stepper button:hover { background: var(--gray-50); border-color: var(--primary); color: var(--primary); }
+
+  .diff-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 600; font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .diff-ok { background: var(--success-light); color: #047857; }
+  .diff-short { background: var(--danger-light); color: #991b1b; }
+  .diff-over { background: var(--warning-light); color: #92400e; }
+
+  /* Digital scale connection indicator */
+  .scale-indicator {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    background: var(--success-light);
+    border: 1px solid var(--success);
+    border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    color: #047857;
+  }
+  .scale-indicator .dot-live {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 1.5s infinite;
+  }
+  .weight-display {
+    background: linear-gradient(180deg, #1f2937, #111827);
+    color: #10b981;
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 36px; font-weight: 700;
+    padding: 18px 24px;
+    border-radius: 10px;
+    text-align: right;
+    letter-spacing: 2px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .weight-display .unit { font-size: 14px; color: var(--gray-400); margin-left: 8px; }
+
+  /* Bag color selector */
+  .bag-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .bag-option-card {
+    border: 2px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .bag-option-card:hover { border-color: var(--primary); }
+  .bag-option-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .bag-visual {
+    width: 40px; height: 40px; border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: inset 0 -4px 8px rgba(0,0,0,0.15);
+  }
+  .bag-visual.red { background: #ef4444; }
+  .bag-visual.green { background: #10b981; }
+  .bag-option-info { flex: 1; }
+  .bag-option-name { font-weight: 600; color: var(--gray-900); font-size: 14px; }
+  .bag-option-desc { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+
+  /* QR Code box */
+  .qr-box {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+  }
+  .qr-code {
+    width: 180px; height: 180px;
+    background:
+      repeating-linear-gradient(0deg, #111827 0, #111827 8px, white 8px, white 16px),
+      repeating-linear-gradient(90deg, #111827 0, #111827 8px, white 8px, white 16px);
+    background-blend-mode: multiply;
+    border: 8px solid white;
+    box-shadow: 0 0 0 1px var(--gray-200);
+    position: relative;
+  }
+  .qr-code::before, .qr-code::after, .qr-code-inner {
+    content: ''; position: absolute;
+    width: 40px; height: 40px;
+    background: white;
+    border: 6px solid #111827;
+    border-radius: 2px;
+  }
+  .qr-code::before { top: 0; left: 0; }
+  .qr-code::after { top: 0; right: 0; }
+  .qr-code-inner { bottom: 0; left: 0; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(17,24,39,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.15s; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal {
+    background: white; border-radius: var(--radius-lg);
+    width: 100%; max-width: 480px;
+    box-shadow: var(--shadow-lg); overflow: hidden;
+    animation: slideUp 0.2s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 28px auto 14px; font-size: 24px;
+  }
+  .modal-icon.success { background: var(--success-light); color: var(--success); }
+  .modal-icon.danger { background: var(--danger-light); color: var(--danger); }
+  .modal-title { text-align: center; font-size: 17px; font-weight: 700; color: var(--gray-900); padding: 0 32px; margin-bottom: 8px; }
+  .modal-desc { text-align: center; color: var(--gray-600); font-size: 13px; padding: 0 32px 24px; }
+  .modal-actions { padding: 14px 20px; background: var(--gray-50); display: flex; gap: 8px; justify-content: center; }
+  .modal-actions .btn { flex: 1; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: white; border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--success);
+    border-radius: var(--radius);
+    padding: 12px 16px; box-shadow: var(--shadow-lg);
+    display: none; align-items: center; gap: 12px;
+    z-index: 999; min-width: 300px; max-width: 400px;
+  }
+  .toast.show { display: flex; animation: slideInRight 0.2s; }
+  @keyframes slideInRight { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+  .toast-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--success-light); color: var(--success);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .toast-content { flex: 1; }
+  .toast-title { font-weight: 600; color: var(--gray-900); font-size: 13px; }
+  .toast-desc { font-size: 12px; color: var(--gray-600); margin-top: 1px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--gray-100);
+    border-radius: 8px;
+    padding: 3px; gap: 2px;
+  }
+  .segment {
+    padding: 6px 14px; font-size: 13px; font-weight: 500;
+    border: none; background: transparent;
+    border-radius: 6px; cursor: pointer;
+    color: var(--gray-600); font-family: inherit;
+  }
+  .segment.active { background: white; color: var(--gray-900); box-shadow: var(--shadow-sm); }
+
+  .info-box {
+    display: flex; gap: 12px;
+    padding: 14px 16px;
+    background: var(--info-light);
+    border-left: 3px solid var(--info);
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1e40af;
+  }
+  .info-box .icon { flex-shrink: 0; margin-top: 2px; }
+
+  .auto-gen-card {
+    background: linear-gradient(135deg, #ecfeff, white);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .auto-gen-card .info { flex: 1; }
+  .auto-gen-card .title { font-weight: 600; color: var(--primary-dark); }
+  .auto-gen-card .desc { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+
+  .switch {
+    position: relative; display: inline-block;
+    width: 36px; height: 20px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: var(--gray-300); transition: 0.15s; border-radius: 20px;
+  }
+  .slider::before {
+    content: ''; position: absolute;
+    height: 14px; width: 14px; left: 3px; top: 3px;
+    background: white; border-radius: 50%; transition: 0.15s;
+  }
+  input:checked + .slider { background: var(--primary); }
+  input:checked + .slider::before { transform: translateX(16px); }
+
+  .perm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .perm-table th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--gray-600); background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
+  .perm-table th.center { text-align: center; }
+  .perm-table td { padding: 10px 14px; border-bottom: 1px solid var(--gray-100); }
+  .perm-table td.center { text-align: center; }
+  .perm-table tr:hover td { background: var(--gray-50); }
+  .checkbox { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+  .tabs-header { display: flex; border-bottom: 1px solid var(--gray-200); padding: 0 20px; background: white; }
+  .tab-btn {
+    padding: 12px 16px; font-size: 13px; font-weight: 500;
+    color: var(--gray-600);
+    border: none; background: none; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px; font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--gray-900); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .mobile-toggle { display: none; }
+  @media (max-width: 1024px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.2s; }
+    .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+    .main { margin-left: 0; }
+    .mobile-toggle { display: inline-flex; }
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    .wf-steps { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .shelf-count-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧺</div>
+    <div class="brand-text">
+      <span class="brand-name">LinenFlow</span>
+      <span class="brand-sub">SMART LINEN MANAGEMENT</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">ภาพรวม</div>
+    <div class="nav-item active" onclick="navTo('dashboard', this)">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      แดชบอร์ด
+    </div>
+
+    <div class="nav-section-label">การทำงานหลัก (Operations)</div>
+    <div class="nav-item" onclick="navTo('shelf-count', this)">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      1. Shelf Count <span class="star">★</span>
+    </div>
+    <div class="nav-item" onclick="navTo('pickup-soiled', this)">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 0 0 8 0"/></svg>
+      2. สร้างรายการซัก
+    </div>
+    <div class="nav-item" onclick="navTo('distribution', this)">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      3. ส่ง
+    </div>
+
+    <div class="nav-section-label">3. รายงาน</div>
+    <div class="nav-item" onclick="toggleSubmenu(this)">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+      Reports
+      <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </div>
+    <div class="nav-submenu">
+      <div class="nav-sub" onclick="navTo('report-shelf', this)">3.1 Shelf Count Report</div>
+      <div class="nav-sub" onclick="navTo('report-deliver', this)">3.2 รายงานส่งผ้าสะอาด</div>
+      <div class="nav-sub" onclick="navTo('report-wash', this)">3.3 รายงานส่งซัก</div>
+      <div class="nav-sub" onclick="navTo('report-loss', this)">3.4 รายงานผ้าขาด (Loss)</div>
+      <div class="nav-sub" onclick="navTo('report-discard', this)">3.5 รายงานผ้าชำรุด</div>
+    </div>
+
+    <div class="nav-section-label">4. Configuration</div>
+    <div class="nav-item" onclick="toggleSubmenu(this)">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      ตั้งค่าข้อมูลหลัก
+      <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </div>
+    <div class="nav-submenu">
+      <div class="nav-sub" onclick="navTo('set-dept', this)">4.1 หน่วยงาน / แผนก</div>
+      <div class="nav-sub" onclick="navTo('set-linen', this)">4.2 รายการผ้า (Item)</div>
+      <div class="nav-sub" onclick="navTo('set-par', this)">4.3 Par Level ประจำแผนก</div>
+    </div>
+
+    <div class="nav-section-label">5. ผู้ใช้งาน</div>
+    <div class="nav-item" onclick="toggleSubmenu(this)">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Users &amp; Roles
+      <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </div>
+    <div class="nav-submenu">
+      <div class="nav-sub" onclick="navTo('set-users', this)">5.1 ข้อมูลผู้ใช้งาน</div>
+      <div class="nav-sub" onclick="navTo('set-roles', this)">5.2 สิทธิการใช้งาน</div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="avatar">สย</div>
+    <div class="user-info">
+      <div class="user-name">สยาม ธ.</div>
+      <div class="user-role">Admin</div>
+    </div>
+    <button class="btn-icon" title="ออกจากระบบ">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <button class="icon-btn mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="breadcrumb" id="breadcrumb">
+        <a href="#">หน้าหลัก</a><span class="sep">/</span><span>แดชบอร์ด</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="scale-indicator" title="ตาชั่ง Digital เชื่อมต่ออยู่">
+        <span class="dot-live"></span>
+        ตาชั่ง Digital ออนไลน์
+      </div>
+      <button class="icon-btn" title="การแจ้งเตือน">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+      <button class="icon-btn" title="ค้นหา">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ============ DASHBOARD ============ -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">ภาพรวมระบบ Smart Linen</h1>
+          <p class="page-subtitle">วงจรการทำงาน 6 ขั้นตอน • วันที่ 20 เมษายน 2569</p>
+        </div>
+        <div class="segmented">
+          <button class="segment">วันนี้</button>
+          <button class="segment active">สัปดาห์นี้</button>
+          <button class="segment">เดือนนี้</button>
+        </div>
+      </div>
+
+      <!-- Workflow Diagram -->
+      <div class="workflow-card">
+        <div class="workflow-card-title">วงจรการให้บริการผ้า MVP (Linen Service Cycle)</div>
+        <div class="workflow-card-sub">ตรวจนับสต๊อก → สร้างรายการซัก → ส่ง</div>
+        <div class="wf-steps" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="wf-step key" onclick="navTo('shelf-count', document.querySelector('.nav-item[onclick*=\'shelf-count\']'))">
+            <div class="wf-step-num">1</div>
+            <div class="wf-step-label">Shelf Count</div>
+            <div class="wf-step-sub">ตรวจนับสต๊อก</div>
+            <div class="wf-step-badge">KEY</div>
+            <div class="wf-arrow"></div>
+          </div>
+          <div class="wf-step done" onclick="navTo('pickup-soiled', document.querySelector('.nav-item[onclick*=\'pickup-soiled\']'))">
+            <div class="wf-step-num">2</div>
+            <div class="wf-step-label">สร้างรายการซัก</div>
+            <div class="wf-step-sub">Soiled Pickup</div>
+            <div class="wf-arrow"></div>
+          </div>
+          <div class="wf-step" onclick="navTo('distribution', document.querySelector('.nav-item[onclick*=\'distribution\']'))">
+            <div class="wf-step-num">3</div>
+            <div class="wf-step-label">ส่ง</div>
+            <div class="wf-step-sub">Distribute</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📤</div>
+          <div class="stat-label">ส่งซักวันนี้</div>
+          <div class="stat-value">1,284<span class="stat-unit">กก.</span></div>
+          <div class="stat-trend"><span class="up">↑ 8.2%</span> จากเมื่อวาน</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-icon">📥</div>
+          <div class="stat-label">รับผ้าสะอาดวันนี้</div>
+          <div class="stat-value">1,156<span class="stat-unit">กก.</span></div>
+          <div class="stat-trend"><span class="up">↑ 5.4%</span> จากเมื่อวาน</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Shelf Count วันนี้</div>
+          <div class="stat-value">18<span class="stat-unit">/ 24 แผนก</span></div>
+          <div class="stat-trend">ยังเหลือ 6 แผนก</div>
+        </div>
+        <div class="stat-card danger">
+          <div class="stat-icon">⚠</div>
+          <div class="stat-label">ใบเบิกอัตโนมัติรอจัดส่ง</div>
+          <div class="stat-value">12<span class="stat-unit">ใบ</span></div>
+          <div class="stat-trend"><span class="down">ค้างเกิน 2 ชม. 3 ใบ</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">สถานะสต๊อกผ้าตามแผนก (Real-time)</div>
+            <div class="card-subtitle">แผนกที่สต๊อกต่ำกว่า Par Level จะถูก highlight — คลิกเพื่อไปหน้า Shelf Count</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="navTo('shelf-count', document.querySelectorAll('.nav-sub')[3])">
+            เปิดหน้า Shelf Count →
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="dept-grid">
+            <div class="dept-card">
+              <div class="dept-card-header">
+                <div><div class="dept-name">ER ฉุกเฉิน</div><div class="dept-code">DEPT-001 · Par 290</div></div>
+                <span class="badge b-success"><span class="badge-dot"></span>ครบ</span>
+              </div>
+              <div class="dept-progress"><div class="dept-progress-bar" style="width: 98%;"></div></div>
+              <div class="dept-stats"><span>284 / 290 ชิ้น</span><span>98%</span></div>
+            </div>
+            <div class="dept-card">
+              <div class="dept-card-header">
+                <div><div class="dept-name">ICU อายุรกรรม</div><div class="dept-code">DEPT-002 · Par 200</div></div>
+                <span class="badge b-warning"><span class="badge-dot"></span>ใกล้หมด</span>
+              </div>
+              <div class="dept-progress"><div class="dept-progress-bar" style="width: 62%; background: var(--warning);"></div></div>
+              <div class="dept-stats"><span>124 / 200 ชิ้น</span><span>62%</span></div>
+            </div>
+            <div class="dept-card">
+              <div class="dept-card-header">
+                <div><div class="dept-name">OR ห้องผ่าตัด</div><div class="dept-code">DEPT-005 · Par 500</div></div>
+                <span class="badge b-success"><span class="badge-dot"></span>ครบ</span>
+              </div>
+              <div class="dept-progress"><div class="dept-progress-bar" style="width: 95%;"></div></div>
+              <div class="dept-stats"><span>475 / 500 ชิ้น</span><span>95%</span></div>
+            </div>
+            <div class="dept-card">
+              <div class="dept-card-header">
+                <div><div class="dept-name">10A เวชศาสตร์ฟื้นฟู</div><div class="dept-code">DEPT-010 · Par 120</div></div>
+                <span class="badge b-danger"><span class="badge-dot"></span>ขาด</span>
+              </div>
+              <div class="dept-progress"><div class="dept-progress-bar" style="width: 38%; background: var(--danger);"></div></div>
+              <div class="dept-stats"><span>46 / 120 ชิ้น</span><span>38%</span></div>
+            </div>
+            <div class="dept-card">
+              <div class="dept-card-header">
+                <div><div class="dept-name">OPD ผู้ป่วยนอก</div><div class="dept-code">DEPT-003 · Par 400</div></div>
+                <span class="badge b-success"><span class="badge-dot"></span>ครบ</span>
+              </div>
+              <div class="dept-progress"><div class="dept-progress-bar" style="width: 92%;"></div></div>
+              <div class="dept-stats"><span>368 / 400 ชิ้น</span><span>92%</span></div>
+            </div>
+            <div class="dept-card">
+              <div class="dept-card-header">
+                <div><div class="dept-name">Ward 7A</div><div class="dept-code">DEPT-007 · Par 250</div></div>
+                <span class="badge b-gray"><span class="badge-dot"></span>ยังไม่นับ</span>
+              </div>
+              <div class="dept-progress"><div class="dept-progress-bar" style="width: 0%;"></div></div>
+              <div class="dept-stats"><span>– / 250 ชิ้น</span><span>–</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2. สร้างรายการซัก ============ -->
+    <div class="view" id="view-pickup-soiled">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">2. สร้างรายการซัก</h1>
+          <p class="page-subtitle">บันทึกการรับผ้าปนเปื้อนจากแผนก พร้อมเชื่อมตาชั่ง Digital และพิมพ์ Tag</p>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="openModal('pickupModal')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          เริ่มรับผ้าเปื้อน
+        </button>
+      </div>
+
+      <div class="info-box" style="margin-bottom: 20px;">
+        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div><strong>ตาชั่ง Digital เชื่อมต่ออยู่</strong> — น้ำหนักจะถูกดึงเข้าระบบอัตโนมัติเมื่อวางถุงบนตาชั่ง ไม่ต้องพิมพ์มือ</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📄</div><div class="stat-label">เอกสารเดือนนี้</div><div class="stat-value">127<span class="stat-unit">ฉบับ</span></div></div>
+        <div class="stat-card success"><div class="stat-icon">⚖️</div><div class="stat-label">น้ำหนักรวมเดือนนี้</div><div class="stat-value">18,452<span class="stat-unit">กก.</span></div></div>
+        <div class="stat-card warning"><div class="stat-icon">🔴</div><div class="stat-label">ถุงแดง (ติดเชื้อ)</div><div class="stat-value">8,304<span class="stat-unit">กก.</span></div></div>
+        <div class="stat-card purple"><div class="stat-icon">🟢</div><div class="stat-label">ถุงเขียว (ทั่วไป)</div><div class="stat-value">10,148<span class="stat-unit">กก.</span></div></div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="left">
+            <div class="input-icon">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input class="input" placeholder="ค้นหา Transaction ID เช่น WASH-20260420-00001">
+            </div>
+            <select class="select" style="max-width:180px;"><option>ทุกแผนกต้นทาง</option></select>
+            <select class="select" style="max-width:180px;"><option>ทุกโรงซัก</option></select>
+            <select class="select" style="max-width:160px;"><option>ทุกสถานะ</option></select>
+          </div>
+          <div class="right">
+            <button class="btn btn-secondary btn-sm">ส่งออก Excel</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr>
+              <th style="width:100px;">ดำเนินการ</th>
+              <th>Transaction ID</th>
+              <th>แผนกต้นทาง</th>
+              <th>โรงซักปลายทาง</th>
+              <th>ประเภทถุง</th>
+              <th style="text-align:right;">จำนวนถุง</th>
+              <th style="text-align:right;">น้ำหนัก</th>
+              <th>สถานะ</th>
+              <th>วันที่</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="action-cell">
+                  <button class="btn-icon" title="ดู"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button class="btn-icon" title="พิมพ์ Tag"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+                </div></td>
+                <td><span class="doc-id">WASH-20260420-00002</span></td>
+                <td>ICU อายุรกรรม</td>
+                <td>โรงซักเมโทร</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:#ef4444;border-radius:50%;"></span>ถุงแดง</span></td>
+                <td style="text-align:right;"><span class="num-cell">3</span></td>
+                <td style="text-align:right;"><span class="num-cell">41.80</span> กก.</td>
+                <td><span class="badge b-info"><span class="badge-dot"></span>กำลังซัก</span></td>
+                <td class="date-cell">20/04/2569<small>15:50</small></td>
+              </tr>
+              <tr>
+                <td><div class="action-cell">
+                  <button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+                </div></td>
+                <td><span class="doc-id">WASH-20260420-00001</span></td>
+                <td>ER ฉุกเฉิน</td>
+                <td>โรงซักเมโทร</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:#10b981;border-radius:50%;"></span>ถุงเขียว</span></td>
+                <td style="text-align:right;"><span class="num-cell">8</span></td>
+                <td style="text-align:right;"><span class="num-cell">136.87</span> กก.</td>
+                <td><span class="badge b-info"><span class="badge-dot"></span>กำลังซัก</span></td>
+                <td class="date-cell">20/04/2569<small>13:20</small></td>
+              </tr>
+              <tr>
+                <td><div class="action-cell">
+                  <button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div></td>
+                <td><span class="doc-id">WASH-20260419-00002</span></td>
+                <td>OR ห้องผ่าตัด</td>
+                <td>โรงซักไวท์เลเบล</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:#ef4444;border-radius:50%;"></span>ถุงแดง</span></td>
+                <td style="text-align:right;"><span class="num-cell">5</span></td>
+                <td style="text-align:right;"><span class="num-cell">148.93</span> กก.</td>
+                <td><span class="badge b-success"><span class="badge-dot"></span>ซักเสร็จ</span></td>
+                <td class="date-cell">19/04/2569<small>15:54</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1.2 SEND LAUNDRY ============ -->
+    <div class="view" id="view-send-laundry">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">1.2 ส่งผ้าไปโรงซัก</h1>
+          <p class="page-subtitle">ใบงานค้างโรงซัก — ติดตามสถานะการซักแต่ละใบงาน</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="left">
+            <select class="select" style="max-width:200px;"><option>ทุกโรงซัก</option><option>โรงซักเมโทร</option></select>
+            <select class="select" style="max-width:180px;"><option selected>กำลังซัก</option><option>ทั้งหมด</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr>
+              <th>Transaction ID</th>
+              <th>โรงซัก</th>
+              <th>ส่งเข้าซักเมื่อ</th>
+              <th style="text-align:right;">น้ำหนักเข้า</th>
+              <th style="text-align:right;">อายุใบงาน</th>
+              <th>สถานะ</th>
+              <th>ETA</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><span class="doc-id">WASH-20260420-00002</span></td><td>โรงซักเมโทร</td><td class="date-cell">20/04/2569 15:50</td><td style="text-align:right;"><span class="num-cell">41.80</span> กก.</td><td style="text-align:right;color:var(--warning)"><strong>6 ชม.</strong></td><td><span class="badge b-info"><span class="badge-dot"></span>กำลังซัก</span></td><td class="date-cell">21/04 06:00</td></tr>
+              <tr><td><span class="doc-id">WASH-20260420-00001</span></td><td>โรงซักเมโทร</td><td class="date-cell">20/04/2569 13:20</td><td style="text-align:right;"><span class="num-cell">136.87</span> กก.</td><td style="text-align:right;color:var(--warning)"><strong>8 ชม.</strong></td><td><span class="badge b-info"><span class="badge-dot"></span>กำลังซัก</span></td><td class="date-cell">21/04 04:00</td></tr>
+              <tr><td><span class="doc-id">WASH-20260420-00003</span></td><td>โรงซักไวท์เลเบล</td><td class="date-cell">20/04/2569 11:15</td><td style="text-align:right;"><span class="num-cell">510.42</span> กก.</td><td style="text-align:right;color:var(--danger)"><strong>10 ชม.</strong></td><td><span class="badge b-warning"><span class="badge-dot"></span>ล่าช้ากว่ากำหนด</span></td><td class="date-cell">20/04 21:15</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1.3 RECEIVE CLEAN ============ -->
+    <div class="view" id="view-receive-clean">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">1.3 รับผ้าสะอาดคืนจากโรงซัก</h1>
+          <p class="page-subtitle">บันทึกจำนวนผ้าราย Item ที่โรงซักส่งคืน + น้ำหนักรวม เปรียบเทียบกับยอดส่งไป</p>
+        </div>
+        <button class="btn btn-primary btn-lg">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          บันทึกรับผ้าสะอาด
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">ใบงานที่ค้างอยู่ที่โรงซัก (รอรับคืน)</div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr>
+              <th style="width:80px;">ดำเนินการ</th>
+              <th>Ref. Transaction</th>
+              <th>โรงซัก</th>
+              <th style="text-align:right;">ส่งไป (กก.)</th>
+              <th style="text-align:right;">รับคืน (กก.)</th>
+              <th style="text-align:right;">จำนวน Item</th>
+              <th>สถานะตรวจรับ</th>
+              <th>วันที่รับ</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td><button class="btn btn-sm btn-primary">รับผ้า</button></td>
+                <td><span class="doc-id">WASH-20260419-00002</span></td>
+                <td>โรงซักเมโทร</td>
+                <td style="text-align:right;"><span class="num-cell">148.93</span></td>
+                <td style="text-align:right;">–</td>
+                <td style="text-align:right;">–</td>
+                <td><span class="badge b-gray"><span class="badge-dot"></span>รอรับ</span></td>
+                <td class="date-cell">–</td>
+              </tr>
+              <tr>
+                <td><button class="btn-icon" title="ดู"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></td>
+                <td><span class="doc-id">WASH-20260419-00001</span></td>
+                <td>โรงซักไวท์เลเบล</td>
+                <td style="text-align:right;"><span class="num-cell">580.37</span></td>
+                <td style="text-align:right;"><span class="num-cell" style="color:var(--danger)">575.80</span></td>
+                <td style="text-align:right;"><span class="num-cell">642</span> ชิ้น</td>
+                <td><span class="badge b-warning"><span class="badge-dot"></span>พบผ้าชำรุด 3</span></td>
+                <td class="date-cell">20/04/2569<small>10:42</small></td>
+              </tr>
+              <tr>
+                <td><button class="btn-icon" title="ดู"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></td>
+                <td><span class="doc-id">WASH-20260418-00003</span></td>
+                <td>โรงซักเมโทร</td>
+                <td style="text-align:right;"><span class="num-cell">247.15</span></td>
+                <td style="text-align:right;"><span class="num-cell">245.60</span></td>
+                <td style="text-align:right;"><span class="num-cell">318</span> ชิ้น</td>
+                <td><span class="badge b-danger"><span class="badge-dot"></span>ผ้าขาด 2</span></td>
+                <td class="date-cell">19/04/2569<small>16:00</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1. SHELF COUNT (KEY SCREEN) ============ -->
+    <div class="view" id="view-shelf-count">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">1. Shelf Count – ตรวจนับสต๊อกหน้าชั้นวาง <span class="star">★</span></h1>
+          <p class="page-subtitle">หัวใจของระบบ — นับจำนวนผ้าจริงของแต่ละแผนก เทียบกับ Par Level ระบบจะสร้างใบเบิกอัตโนมัติตามยอดที่ขาด</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M9 9h6v6H9z"/></svg>สแกน QR นับด้วยมือถือ</button>
+          <button class="btn btn-ghost btn-sm">ดูประวัติการนับ</button>
+        </div>
+      </div>
+
+      <div class="shelf-count-wrap">
+        <!-- Left: Dept list -->
+        <div class="dept-selector">
+          <div class="dept-selector-header">เลือกแผนกที่จะนับ</div>
+          <div class="dept-selector-search">
+            <div class="input-icon">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input class="input" placeholder="ค้นหาแผนก">
+            </div>
+          </div>
+          <div class="dept-list">
+            <div class="dept-list-item"><div><div class="name">ER ฉุกเฉิน</div><div class="meta">Par 290 · นับ 09:00</div></div><span class="badge b-success"><span class="badge-dot"></span></span></div>
+            <div class="dept-list-item active"><div><div class="name">ICU อายุรกรรม</div><div class="meta">Par 200 · กำลังนับ</div></div><span class="badge b-info"><span class="badge-dot"></span></span></div>
+            <div class="dept-list-item"><div><div class="name">OPD ผู้ป่วยนอก</div><div class="meta">Par 400 · นับ 08:45</div></div><span class="badge b-success"><span class="badge-dot"></span></span></div>
+            <div class="dept-list-item"><div><div class="name">OR ห้องผ่าตัด</div><div class="meta">Par 500 · นับ 07:30</div></div><span class="badge b-success"><span class="badge-dot"></span></span></div>
+            <div class="dept-list-item"><div><div class="name">10A เวชศาสตร์ฟื้นฟู</div><div class="meta">Par 120 · ผ้าขาด</div></div><span class="badge b-danger"><span class="badge-dot"></span></span></div>
+            <div class="dept-list-item"><div><div class="name">LR ห้องคลอด</div><div class="meta">Par 150 · นับ 08:00</div></div><span class="badge b-success"><span class="badge-dot"></span></span></div>
+            <div class="dept-list-item"><div><div class="name">Ward 7A อายุรกรรมชาย</div><div class="meta">Par 250 · ยังไม่นับ</div></div><span class="badge b-gray"><span class="badge-dot"></span></span></div>
+            <div class="dept-list-item"><div><div class="name">Ward 8B กุมารเวช</div><div class="meta">Par 180 · ยังไม่นับ</div></div><span class="badge b-gray"><span class="badge-dot"></span></span></div>
+          </div>
+        </div>
+
+        <!-- Right: Counting form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">นับสต๊อก: ICU อายุรกรรม (DEPT-002)</div>
+              <div class="card-subtitle">รายการผ้าตาม Par Level ที่แผนกนี้ต้องมี 5 รายการ · รวม 200 ชิ้น</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:12px;color:var(--gray-500);">ผู้นับ:</span>
+              <div style="display:flex;align-items:center;gap:6px;"><div class="avatar" style="width:24px;height:24px;font-size:10px;background:linear-gradient(135deg,#fb923c,#ea580c);">สน</div><span style="font-size:13px;font-weight:500;">สุนีย์ พ.</span></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>รายการผ้า</th>
+                  <th style="text-align:center;width:90px;">Par<br><small style="font-weight:400;color:var(--gray-400);text-transform:none;">อ่านอย่างเดียว</small></th>
+                  <th style="text-align:center;width:180px;">Physical Count<br><small style="font-weight:400;color:var(--gray-400);text-transform:none;">นับได้จริง</small></th>
+                  <th style="text-align:center;width:100px;">Diff<br><small style="font-weight:400;color:var(--gray-400);text-transform:none;">คำนวณอัตโนมัติ</small></th>
+                  <th style="width:120px;">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ผ้าปูที่นอน</strong><br><small style="color:var(--gray-500);">LIN-001 · ฟ้าอ่อน 200×220</small></td>
+                  <td style="text-align:center;"><span class="num-cell">60</span></td>
+                  <td style="text-align:center;">
+                    <div class="stepper">
+                      <button onclick="adjustCount(this, -1)">−</button>
+                      <input class="count-input" type="number" value="42" data-par="60" oninput="calcDiff(this)">
+                      <button onclick="adjustCount(this, 1)">+</button>
+                    </div>
+                  </td>
+                  <td style="text-align:center;"><span class="diff-pill diff-short">-18</span></td>
+                  <td><span class="badge b-danger"><span class="badge-dot"></span>ต้องเบิก</span></td>
+                </tr>
+                <tr>
+                  <td><strong>เสื้อผู้ป่วย M</strong><br><small style="color:var(--gray-500);">LIN-002 · ม่วงอ่อน</small></td>
+                  <td style="text-align:center;"><span class="num-cell">40</span></td>
+                  <td style="text-align:center;">
+                    <div class="stepper">
+                      <button onclick="adjustCount(this, -1)">−</button>
+                      <input class="count-input" type="number" value="28" data-par="40" oninput="calcDiff(this)">
+                      <button onclick="adjustCount(this, 1)">+</button>
+                    </div>
+                  </td>
+                  <td style="text-align:center;"><span class="diff-pill diff-short">-12</span></td>
+                  <td><span class="badge b-danger"><span class="badge-dot"></span>ต้องเบิก</span></td>
+                </tr>
+                <tr>
+                  <td><strong>ผ้าห่ม</strong><br><small style="color:var(--gray-500);">LIN-004 · เทาอ่อน 150×210</small></td>
+                  <td style="text-align:center;"><span class="num-cell">40</span></td>
+                  <td style="text-align:center;">
+                    <div class="stepper">
+                      <button onclick="adjustCount(this, -1)">−</button>
+                      <input class="count-input" type="number" value="40" data-par="40" oninput="calcDiff(this)">
+                      <button onclick="adjustCount(this, 1)">+</button>
+                    </div>
+                  </td>
+                  <td style="text-align:center;"><span class="diff-pill diff-ok">0</span></td>
+                  <td><span class="badge b-success"><span class="badge-dot"></span>ครบ</span></td>
+                </tr>
+                <tr>
+                  <td><strong>ผ้าขนหนู</strong><br><small style="color:var(--gray-500);">LIN-005 · ขาว 70×140</small></td>
+                  <td style="text-align:center;"><span class="num-cell">40</span></td>
+                  <td style="text-align:center;">
+                    <div class="stepper">
+                      <button onclick="adjustCount(this, -1)">−</button>
+                      <input class="count-input" type="number" value="14" data-par="40" oninput="calcDiff(this)">
+                      <button onclick="adjustCount(this, 1)">+</button>
+                    </div>
+                  </td>
+                  <td style="text-align:center;"><span class="diff-pill diff-short">-26</span></td>
+                  <td><span class="badge b-danger"><span class="badge-dot"></span>ต้องเบิก</span></td>
+                </tr>
+                <tr>
+                  <td><strong>ปลอกหมอน</strong><br><small style="color:var(--gray-500);">LIN-007 · ขาว 50×70</small></td>
+                  <td style="text-align:center;"><span class="num-cell">20</span></td>
+                  <td style="text-align:center;">
+                    <div class="stepper">
+                      <button onclick="adjustCount(this, -1)">−</button>
+                      <input class="count-input" type="number" value="22" data-par="20" oninput="calcDiff(this)">
+                      <button onclick="adjustCount(this, 1)">+</button>
+                    </div>
+                  </td>
+                  <td style="text-align:center;"><span class="diff-pill diff-over">+2</span></td>
+                  <td><span class="badge b-warning"><span class="badge-dot"></span>เกิน</span></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr style="background:var(--gray-50);font-weight:600;">
+                  <td>รวม 5 รายการ</td>
+                  <td style="text-align:center;"><span class="num-cell">200</span></td>
+                  <td style="text-align:center;"><span class="num-cell">146</span></td>
+                  <td style="text-align:center;"><span class="diff-pill diff-short">-54</span></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="auto-gen-card">
+            <div class="info">
+              <div class="title">📋 ระบบจะสร้างใบเบิกผ้าอัตโนมัติ</div>
+              <div class="desc">จากส่วนต่างที่ขาด 54 ชิ้น ใน 3 รายการ — เมื่อกด Save ระบบจะสร้างใบเบิก <code style="background:white;padding:2px 6px;border-radius:4px;">REQ-20260420-0015</code> ส่งต่อไปที่ขั้นตอน 2.2 จัดส่งผ้าสะอาด</div>
+            </div>
+            <span class="badge b-success"><span class="badge-dot"></span>Auto-generate</span>
+          </div>
+
+          <div style="padding:16px 20px;background:var(--gray-50);border-top:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:13px;color:var(--gray-600);">
+              <span style="color:var(--gray-400);">⌛</span> เริ่มนับเมื่อ 10:20 น. · ผ่านมา 18 นาที
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary">บันทึกร่าง</button>
+              <button class="btn btn-success" onclick="openModal('saveShelfModal')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                Save &amp; สร้างใบเบิก
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3. DISTRIBUTION ============ -->
+    <div class="view" id="view-distribution">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">3. ส่ง (Distribution)</h1>
+          <p class="page-subtitle">ใบเติมผ้าที่สร้างอัตโนมัติจาก Shelf Count — ยืนยันการจัดส่ง + สแกน QR ที่ปลายทางเพื่อยืนยันรับ</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card warning"><div class="stat-icon">⏳</div><div class="stat-label">รอจัดส่ง</div><div class="stat-value">12<span class="stat-unit">ใบ</span></div></div>
+        <div class="stat-card"><div class="stat-icon">🚚</div><div class="stat-label">กำลังจัดส่ง</div><div class="stat-value">4<span class="stat-unit">ใบ</span></div></div>
+        <div class="stat-card success"><div class="stat-icon">✓</div><div class="stat-label">รับแล้ววันนี้</div><div class="stat-value">28<span class="stat-unit">ใบ</span></div></div>
+        <div class="stat-card danger"><div class="stat-icon">⚠</div><div class="stat-label">ค้างเกิน 2 ชม.</div><div class="stat-value">3<span class="stat-unit">ใบ</span></div></div>
+      </div>
+
+      <div class="tabs-header">
+        <button class="tab-btn active">รอจัดส่ง (12)</button>
+        <button class="tab-btn">กำลังจัดส่ง (4)</button>
+        <button class="tab-btn">รับแล้ว (28)</button>
+      </div>
+
+      <div class="card" style="border-top-left-radius:0;border-top-right-radius:0;border-top:none;">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr>
+              <th style="width:180px;">ดำเนินการ</th>
+              <th>เลขที่ใบเบิก</th>
+              <th>แผนกปลายทาง</th>
+              <th>อ้างอิง Shelf Count</th>
+              <th style="text-align:right;">จำนวนรายการ</th>
+              <th style="text-align:right;">จำนวนผ้ารวม</th>
+              <th>สร้างเมื่อ</th>
+              <th>Priority</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td>
+                  <button class="btn btn-sm btn-primary" onclick="openModal('deliverModal')">ยืนยันจัดส่ง</button>
+                </td>
+                <td><span class="doc-id">REQ-20260420-0015</span></td>
+                <td><strong>ICU อายุรกรรม</strong></td>
+                <td><span class="doc-id" style="color:var(--primary);">SC-20260420-0002</span></td>
+                <td style="text-align:right;"><span class="num-cell">3</span></td>
+                <td style="text-align:right;"><span class="num-cell">54</span> ชิ้น</td>
+                <td class="date-cell">20/04/2569<small>10:38</small></td>
+                <td><span class="badge b-danger"><span class="badge-dot"></span>ด่วน</span></td>
+              </tr>
+              <tr>
+                <td><button class="btn btn-sm btn-primary" onclick="openModal('deliverModal')">ยืนยันจัดส่ง</button></td>
+                <td><span class="doc-id">REQ-20260420-0014</span></td>
+                <td><strong>10A เวชศาสตร์ฟื้นฟู</strong></td>
+                <td><span class="doc-id" style="color:var(--primary);">SC-20260420-0010</span></td>
+                <td style="text-align:right;"><span class="num-cell">5</span></td>
+                <td style="text-align:right;"><span class="num-cell">74</span> ชิ้น</td>
+                <td class="date-cell">20/04/2569<small>09:55</small></td>
+                <td><span class="badge b-danger"><span class="badge-dot"></span>ด่วน</span></td>
+              </tr>
+              <tr>
+                <td><button class="btn btn-sm btn-primary" onclick="openModal('deliverModal')">ยืนยันจัดส่ง</button></td>
+                <td><span class="doc-id">REQ-20260420-0013</span></td>
+                <td>ER ฉุกเฉิน</td>
+                <td><span class="doc-id" style="color:var(--primary);">SC-20260420-0001</span></td>
+                <td style="text-align:right;"><span class="num-cell">2</span></td>
+                <td style="text-align:right;"><span class="num-cell">6</span> ชิ้น</td>
+                <td class="date-cell">20/04/2569<small>09:12</small></td>
+                <td><span class="badge b-warning"><span class="badge-dot"></span>ปกติ</span></td>
+              </tr>
+              <tr>
+                <td><button class="btn btn-sm btn-primary" onclick="openModal('deliverModal')">ยืนยันจัดส่ง</button></td>
+                <td><span class="doc-id">REQ-20260420-0012</span></td>
+                <td>OPD ผู้ป่วยนอก</td>
+                <td><span class="doc-id" style="color:var(--primary);">SC-20260420-0003</span></td>
+                <td style="text-align:right;"><span class="num-cell">4</span></td>
+                <td style="text-align:right;"><span class="num-cell">32</span> ชิ้น</td>
+                <td class="date-cell">20/04/2569<small>08:50</small></td>
+                <td><span class="badge b-gray"><span class="badge-dot"></span>ต่ำ</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2.3 CART CLEANING ============ -->
+    <div class="view" id="view-cart-cleaning">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">2.3 ทำความสะอาดรถเข็นผ้า</h1>
+          <p class="page-subtitle">Cart Sanitization Log — บันทึกการล้างทำความสะอาดรถเข็นหลังใช้งาน เพื่อควบคุมคุณภาพและการแพร่กระจายเชื้อ</p>
+        </div>
+        <button class="btn btn-primary btn-lg">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          บันทึกการล้างรถ
+        </button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card success"><div class="stat-icon">🚿</div><div class="stat-label">ล้างแล้ววันนี้</div><div class="stat-value">16<span class="stat-unit">คัน</span></div></div>
+        <div class="stat-card warning"><div class="stat-icon">⏳</div><div class="stat-label">รอล้าง</div><div class="stat-value">4<span class="stat-unit">คัน</span></div></div>
+        <div class="stat-card"><div class="stat-icon">🚛</div><div class="stat-label">รถทั้งหมด</div><div class="stat-value">24<span class="stat-unit">คัน</span></div></div>
+        <div class="stat-card danger"><div class="stat-icon">⚠</div><div class="stat-label">เกินรอบการล้าง</div><div class="stat-value">2<span class="stat-unit">คัน</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">ประวัติการล้างรถเข็น 24 ชม. ล่าสุด</div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr>
+              <th>รหัสรถเข็น</th>
+              <th>ประเภทรถ</th>
+              <th>วิธีทำความสะอาด</th>
+              <th>ผู้ดำเนินการ</th>
+              <th>ล้างเมื่อ</th>
+              <th>ครั้งถัดไป</th>
+              <th>สถานะ</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><span class="doc-id">CART-R-005</span></td><td>รถใส่ผ้าเปื้อน (สีแดง)</td><td>ล้างน้ำยาฆ่าเชื้อ + UV</td><td>สมชาย ร.</td><td class="date-cell">20/04/2569 14:20</td><td class="date-cell">20/04/2569 22:20</td><td><span class="badge b-success"><span class="badge-dot"></span>สะอาด</span></td></tr>
+              <tr><td><span class="doc-id">CART-G-008</span></td><td>รถใส่ผ้าสะอาด (สีเขียว)</td><td>เช็ดแอลกอฮอล์ + ผ่านอบ</td><td>สมชาย ร.</td><td class="date-cell">20/04/2569 13:45</td><td class="date-cell">21/04/2569 01:45</td><td><span class="badge b-success"><span class="badge-dot"></span>สะอาด</span></td></tr>
+              <tr><td><span class="doc-id">CART-R-002</span></td><td>รถใส่ผ้าเปื้อน (สีแดง)</td><td>–</td><td>–</td><td class="date-cell">19/04/2569 22:10</td><td class="date-cell" style="color:var(--danger);"><strong>เกินกำหนด 4 ชม.</strong></td><td><span class="badge b-danger"><span class="badge-dot"></span>ต้องล้างด่วน</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3.1 Shelf Count Report ============ -->
+    <div class="view" id="view-report-shelf">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">3.1 Shelf Count Report</h1>
+          <p class="page-subtitle">ประวัติการนับสต๊อกย้อนหลัง แยกตามแผนก — ดูแนวโน้มและความถี่ที่แต่ละแผนกมีผ้าขาด</p>
+        </div>
+        <button class="btn btn-primary">ส่งออก Excel</button>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="left">
+            <input class="input" value="01/04/2569 – 20/04/2569" style="max-width:200px;">
+            <select class="select" style="max-width:200px;"><option>ทุกแผนก</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>แผนก</th><th>วันที่นับ</th><th style="text-align:right;">Par</th><th style="text-align:right;">นับได้</th><th style="text-align:right;">Diff</th><th>สร้างใบเบิก</th><th>ผู้นับ</th></tr></thead>
+            <tbody>
+              <tr><td>ICU อายุรกรรม</td><td class="date-cell">20/04/2569 10:20</td><td style="text-align:right;"><span class="num-cell">200</span></td><td style="text-align:right;"><span class="num-cell">146</span></td><td style="text-align:right;"><span class="diff-pill diff-short">-54</span></td><td><span class="doc-id" style="color:var(--primary);">REQ-20260420-0015</span></td><td>สุนีย์ พ.</td></tr>
+              <tr><td>10A เวชศาสตร์ฟื้นฟู</td><td class="date-cell">20/04/2569 09:15</td><td style="text-align:right;"><span class="num-cell">120</span></td><td style="text-align:right;"><span class="num-cell">46</span></td><td style="text-align:right;"><span class="diff-pill diff-short">-74</span></td><td><span class="doc-id" style="color:var(--primary);">REQ-20260420-0010</span></td><td>สมชาย ร.</td></tr>
+              <tr><td>ER ฉุกเฉิน</td><td class="date-cell">20/04/2569 09:00</td><td style="text-align:right;"><span class="num-cell">290</span></td><td style="text-align:right;"><span class="num-cell">284</span></td><td style="text-align:right;"><span class="diff-pill diff-short">-6</span></td><td><span class="doc-id" style="color:var(--primary);">REQ-20260420-0008</span></td><td>สุนีย์ พ.</td></tr>
+              <tr><td>OR ห้องผ่าตัด</td><td class="date-cell">20/04/2569 07:30</td><td style="text-align:right;"><span class="num-cell">500</span></td><td style="text-align:right;"><span class="num-cell">475</span></td><td style="text-align:right;"><span class="diff-pill diff-short">-25</span></td><td><span class="doc-id" style="color:var(--primary);">REQ-20260420-0003</span></td><td>อรุณ แ.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3.2 Distribution Report ============ -->
+    <div class="view" id="view-report-deliver">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">3.2 รายงานการส่งผ้าสะอาด</h1>
+          <p class="page-subtitle">ยอดรวมการแจกจ่ายผ้าสะอาดให้แต่ละแผนก — ใช้สำหรับวางบิลค่าบริการและเช็ค Performance</p>
+        </div>
+        <button class="btn btn-primary">ส่งออก Excel</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-label">จำนวนเอกสาร</div><div class="stat-value">412<span class="stat-unit">ฉบับ</span></div></div>
+        <div class="stat-card success"><div class="stat-icon">👕</div><div class="stat-label">ผ้าที่ส่งทั้งหมด</div><div class="stat-value">18,284<span class="stat-unit">ชิ้น</span></div></div>
+        <div class="stat-card purple"><div class="stat-icon">🏥</div><div class="stat-label">แผนกที่รับบริการ</div><div class="stat-value">24<span class="stat-unit">แผนก</span></div></div>
+        <div class="stat-card warning"><div class="stat-icon">⏱</div><div class="stat-label">เวลาส่งเฉลี่ย</div><div class="stat-value">32<span class="stat-unit">นาที</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">รายละเอียดการส่งผ้าแต่ละแผนก</div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>แผนก</th><th style="text-align:right;">เอกสาร</th><th style="text-align:right;">ผ้าที่ส่ง</th><th style="text-align:right;">ครั้ง/สัปดาห์</th><th style="text-align:right;">Lead Time เฉลี่ย</th><th>ส่งล่าสุด</th></tr></thead>
+            <tbody>
+              <tr><td><strong>ICU อายุรกรรม</strong></td><td style="text-align:right;"><span class="num-cell">58</span></td><td style="text-align:right;"><span class="num-cell">3,240</span></td><td style="text-align:right;"><span class="num-cell">14</span></td><td style="text-align:right;"><span class="num-cell">28</span> นาที</td><td class="date-cell">20/04/2569</td></tr>
+              <tr><td><strong>ER ฉุกเฉิน</strong></td><td style="text-align:right;"><span class="num-cell">72</span></td><td style="text-align:right;"><span class="num-cell">4,150</span></td><td style="text-align:right;"><span class="num-cell">18</span></td><td style="text-align:right;"><span class="num-cell">22</span> นาที</td><td class="date-cell">20/04/2569</td></tr>
+              <tr><td><strong>OR ห้องผ่าตัด</strong></td><td style="text-align:right;"><span class="num-cell">45</span></td><td style="text-align:right;"><span class="num-cell">5,680</span></td><td style="text-align:right;"><span class="num-cell">11</span></td><td style="text-align:right;"><span class="num-cell">35</span> นาที</td><td class="date-cell">20/04/2569</td></tr>
+              <tr><td><strong>OPD ผู้ป่วยนอก</strong></td><td style="text-align:right;"><span class="num-cell">84</span></td><td style="text-align:right;"><span class="num-cell">2,820</span></td><td style="text-align:right;"><span class="num-cell">21</span></td><td style="text-align:right;"><span class="num-cell">40</span> นาที</td><td class="date-cell">20/04/2569</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3.3 Wash Report ============ -->
+    <div class="view" id="view-report-wash">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">3.3 รายงานการส่งซัก</h1>
+          <p class="page-subtitle">สรุปน้ำหนักผ้าที่ส่งซักแต่ละโรงซัก — ใช้เป็นฐานวางบิลจ่ายเงินค่าซัก</p>
+        </div>
+        <button class="btn btn-primary">ส่งออก PDF</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">สรุปยอดส่งซักตามโรงซัก (เดือนเมษายน 2569)</div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>โรงซัก</th><th style="text-align:right;">จำนวนใบงาน</th><th style="text-align:right;">น้ำหนักรวม (กก.)</th><th style="text-align:right;">อัตรา/กก.</th><th style="text-align:right;">ยอดรวม (บาท)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>โรงซักเมโทร</strong></td><td style="text-align:right;"><span class="num-cell">86</span></td><td style="text-align:right;"><span class="num-cell">12,840.50</span></td><td style="text-align:right;"><span class="num-cell">18.00</span></td><td style="text-align:right;"><span class="num-cell">231,129</span></td></tr>
+              <tr><td><strong>โรงซักไวท์เลเบล</strong></td><td style="text-align:right;"><span class="num-cell">28</span></td><td style="text-align:right;"><span class="num-cell">4,284.20</span></td><td style="text-align:right;"><span class="num-cell">22.00</span></td><td style="text-align:right;"><span class="num-cell">94,252</span></td></tr>
+              <tr><td><strong>โรงซักไทยลินิน</strong></td><td style="text-align:right;"><span class="num-cell">13</span></td><td style="text-align:right;"><span class="num-cell">1,328.00</span></td><td style="text-align:right;"><span class="num-cell">16.50</span></td><td style="text-align:right;"><span class="num-cell">21,912</span></td></tr>
+            </tbody>
+            <tfoot><tr style="background:var(--gray-50);font-weight:600;"><td>รวมทั้งสิ้น</td><td style="text-align:right;"><span class="num-cell">127</span></td><td style="text-align:right;"><span class="num-cell">18,452.70</span></td><td></td><td style="text-align:right;color:var(--primary);"><span class="num-cell">347,293</span></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3.4 Loss Report ============ -->
+    <div class="view" id="view-report-loss">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">3.4 รายงานผ้าขาด (Loss)</h1>
+          <p class="page-subtitle">สรุปยอดผ้าที่หายไปจากระบบ (ส่งซักไปแล้วไม่กลับคืน) — วิเคราะห์จุดที่เกิดการสูญหาย</p>
+        </div>
+        <button class="btn btn-primary">ส่งออก Excel</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card danger"><div class="stat-icon">➖</div><div class="stat-label">ผ้าขาดรวม</div><div class="stat-value">148<span class="stat-unit">ชิ้น</span></div><div class="stat-trend">คิดเป็น <span class="down">2.3%</span> ของที่ส่งซัก</div></div>
+        <div class="stat-card warning"><div class="stat-icon">💰</div><div class="stat-label">มูลค่าความสูญเสีย</div><div class="stat-value">18,450<span class="stat-unit">฿</span></div></div>
+        <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">เทียบเดือนก่อน</div><div class="stat-value">+28<span class="stat-unit">ชิ้น</span></div><div class="stat-trend"><span class="down">แย่ลง 23%</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">รายละเอียดผ้าขาดตามแผนก/โรงซัก</div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>วันที่</th><th>แผนก</th><th>โรงซัก</th><th>ประเภทผ้า</th><th style="text-align:right;">ส่งซัก</th><th style="text-align:right;">รับคืน</th><th style="text-align:right;">ขาด</th><th style="text-align:right;">มูลค่า</th></tr></thead>
+            <tbody>
+              <tr><td class="date-cell">20/04/2569</td><td>10A เวชศาสตร์ฟื้นฟู</td><td>โรงซักเมโทร</td><td>เสื้อผู้ป่วย M</td><td style="text-align:right;"><span class="num-cell">48</span></td><td style="text-align:right;"><span class="num-cell">42</span></td><td style="text-align:right;color:var(--danger);"><span class="num-cell">-6</span></td><td style="text-align:right;"><span class="num-cell">1,080</span> ฿</td></tr>
+              <tr><td class="date-cell">19/04/2569</td><td>ICU อายุรกรรม</td><td>โรงซักไวท์เลเบล</td><td>ผ้าปูที่นอน</td><td style="text-align:right;"><span class="num-cell">80</span></td><td style="text-align:right;"><span class="num-cell">76</span></td><td style="text-align:right;color:var(--danger);"><span class="num-cell">-4</span></td><td style="text-align:right;"><span class="num-cell">1,800</span> ฿</td></tr>
+              <tr><td class="date-cell">18/04/2569</td><td>ER ฉุกเฉิน</td><td>โรงซักเมโทร</td><td>ผ้าขนหนู</td><td style="text-align:right;"><span class="num-cell">62</span></td><td style="text-align:right;"><span class="num-cell">60</span></td><td style="text-align:right;color:var(--danger);"><span class="num-cell">-2</span></td><td style="text-align:right;"><span class="num-cell">240</span> ฿</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3.5 Discard Report ============ -->
+    <div class="view" id="view-report-discard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">3.5 รายงานผ้าชำรุด (Discard)</h1>
+          <p class="page-subtitle">ผ้าที่ถูกคัดออกจากระบบเนื่องจากชำรุด เสียหาย หรือเสื่อมสภาพ</p>
+        </div>
+        <button class="btn btn-primary">ส่งออก Excel</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card danger"><div class="stat-icon">✂️</div><div class="stat-label">ผ้าถูกคัดออกเดือนนี้</div><div class="stat-value">42<span class="stat-unit">ชิ้น</span></div></div>
+        <div class="stat-card warning"><div class="stat-icon">💸</div><div class="stat-label">มูลค่า Discard</div><div class="stat-value">14,280<span class="stat-unit">฿</span></div></div>
+        <div class="stat-card success"><div class="stat-icon">♻️</div><div class="stat-label">อัตรา Discard</div><div class="stat-value">0.23<span class="stat-unit">% ของสต๊อก</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">รายการผ้าชำรุด</div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>วันที่</th><th>ประเภทผ้า</th><th>สาเหตุ</th><th style="text-align:right;">จำนวน</th><th>แผนกต้นทาง</th><th>บันทึกโดย</th><th>หมายเหตุ</th></tr></thead>
+            <tbody>
+              <tr><td class="date-cell">20/04/2569</td><td>ผ้าปูที่นอน</td><td><span class="badge b-danger"><span class="badge-dot"></span>ขาด/ฉีก</span></td><td style="text-align:right;"><span class="num-cell">3</span></td><td>ICU อายุรกรรม</td><td>สุนีย์ พ.</td><td>ขาดเป็นรูหลังซัก 3 ครั้ง</td></tr>
+              <tr><td class="date-cell">19/04/2569</td><td>เสื้อผู้ป่วย L</td><td><span class="badge b-warning"><span class="badge-dot"></span>สีตก</span></td><td style="text-align:right;"><span class="num-cell">5</span></td><td>Ward 7A</td><td>สุนีย์ พ.</td><td>เปื้อนเลือดซักไม่ออก</td></tr>
+              <tr><td class="date-cell">18/04/2569</td><td>ผ้าห่ม</td><td><span class="badge b-danger"><span class="badge-dot"></span>เสื่อมสภาพ</span></td><td style="text-align:right;"><span class="num-cell">8</span></td><td>ER ฉุกเฉิน</td><td>สมชาย ร.</td><td>ใช้งานครบ 120 รอบซัก</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 4.1 Departments ============ -->
+    <div class="view" id="view-set-dept">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">4.1 ข้อมูลหน่วยงาน / แผนก</h1>
+          <p class="page-subtitle">Master data ของแผนกในโรงพยาบาลทั้งหมดที่ใช้งานระบบผ้า</p>
+        </div>
+        <button class="btn btn-primary btn-lg">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          เพิ่มแผนกใหม่
+        </button>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="left">
+            <div class="input-icon">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input class="input" placeholder="ค้นหาแผนก">
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:80px;">จัดการ</th><th>รหัส</th><th>ชื่อแผนก</th><th>ชื่อ EN</th><th>โรงพยาบาล</th><th style="text-align:right;">Par Level รวม</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">DEPT-001</span></td><td><strong>ER ฉุกเฉิน</strong></td><td>Emergency Room</td><td>รพ.วิมุต</td><td style="text-align:right;"><span class="num-cell">290</span></td><td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">DEPT-002</span></td><td><strong>ICU อายุรกรรม</strong></td><td>Medical ICU</td><td>รพ.วิมุต</td><td style="text-align:right;"><span class="num-cell">200</span></td><td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">DEPT-003</span></td><td><strong>OPD ผู้ป่วยนอก</strong></td><td>Outpatient Dept.</td><td>รพ.วิมุต</td><td style="text-align:right;"><span class="num-cell">400</span></td><td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">DEPT-005</span></td><td><strong>OR ห้องผ่าตัด</strong></td><td>Operating Room</td><td>รพ.วิมุต</td><td style="text-align:right;"><span class="num-cell">500</span></td><td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">DEPT-010</span></td><td><strong>10A เวชศาสตร์ฟื้นฟู</strong></td><td>Rehabilitation</td><td>รพ.วิมุต</td><td style="text-align:right;"><span class="num-cell">120</span></td><td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 4.2 Linen Items ============ -->
+    <div class="view" id="view-set-linen">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">4.2 รายการผ้า (Item Master)</h1>
+          <p class="page-subtitle">Master data ของผ้าทุกประเภทในระบบ — ใช้เป็นฐานข้อมูลเดียวสำหรับ Par Level และการนับ</p>
+        </div>
+        <button class="btn btn-primary btn-lg">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          เพิ่มรายการผ้า
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:80px;">จัดการ</th><th>รหัส</th><th>ชื่อรายการ</th><th>หมวดหมู่</th><th>ขนาด/สี</th><th style="text-align:right;">น้ำหนัก/ชิ้น</th><th style="text-align:right;">ราคาต่อชิ้น</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">LIN-001</span></td><td><strong>ผ้าปูที่นอน</strong></td><td>ผ้าปูที่นอน</td><td>200×220 · ฟ้า</td><td style="text-align:right;"><span class="num-cell">0.85</span> กก.</td><td style="text-align:right;"><span class="num-cell">450</span> ฿</td><td><span class="badge b-success"><span class="badge-dot"></span>ใช้งาน</span></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">LIN-002</span></td><td><strong>เสื้อผู้ป่วย M</strong></td><td>เสื้อผู้ป่วย</td><td>M · ม่วงอ่อน</td><td style="text-align:right;"><span class="num-cell">0.32</span> กก.</td><td style="text-align:right;"><span class="num-cell">180</span> ฿</td><td><span class="badge b-success"><span class="badge-dot"></span>ใช้งาน</span></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">LIN-003</span></td><td><strong>เสื้อผู้ป่วย L</strong></td><td>เสื้อผู้ป่วย</td><td>L · ม่วงอ่อน</td><td style="text-align:right;"><span class="num-cell">0.38</span> กก.</td><td style="text-align:right;"><span class="num-cell">180</span> ฿</td><td><span class="badge b-success"><span class="badge-dot"></span>ใช้งาน</span></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">LIN-004</span></td><td><strong>ผ้าห่ม</strong></td><td>ผ้าห่ม</td><td>150×210 · เทา</td><td style="text-align:right;"><span class="num-cell">1.20</span> กก.</td><td style="text-align:right;"><span class="num-cell">620</span> ฿</td><td><span class="badge b-success"><span class="badge-dot"></span>ใช้งาน</span></td></tr>
+              <tr><td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td><td><span class="doc-id">LIN-005</span></td><td><strong>ผ้าขนหนู</strong></td><td>ผ้าขนหนู</td><td>70×140 · ขาว</td><td style="text-align:right;"><span class="num-cell">0.45</span> กก.</td><td style="text-align:right;"><span class="num-cell">120</span> ฿</td><td><span class="badge b-success"><span class="badge-dot"></span>ใช้งาน</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 4.3 Par Level ============ -->
+    <div class="view" id="view-set-par">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">4.3 Par Level ประจำแผนก</h1>
+          <p class="page-subtitle">จับคู่ <code style="background:var(--gray-100);padding:2px 6px;border-radius:4px;">แผนก + รายการผ้า + จำนวน Par</code> — ใช้เป็นฐานสำหรับ Shelf Count และใบเบิกอัตโนมัติ</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:20px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">เลือกแผนก</div></div>
+          <div style="padding:4px;">
+            <div class="nav-sub active" style="border-left-color:var(--primary);padding-left:16px;">ER ฉุกเฉิน <small style="color:var(--gray-500);margin-left:6px;">290</small></div>
+            <div class="nav-sub" style="padding-left:16px;">ICU อายุรกรรม <small style="color:var(--gray-500);margin-left:6px;">200</small></div>
+            <div class="nav-sub" style="padding-left:16px;">OPD ผู้ป่วยนอก <small style="color:var(--gray-500);margin-left:6px;">400</small></div>
+            <div class="nav-sub" style="padding-left:16px;">OR ห้องผ่าตัด <small style="color:var(--gray-500);margin-left:6px;">500</small></div>
+            <div class="nav-sub" style="padding-left:16px;">10A เวชศาสตร์ฟื้นฟู <small style="color:var(--gray-500);margin-left:6px;">120</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Par Level: ER ฉุกเฉิน</div>
+              <div class="card-subtitle">รวม 290 ชิ้น · 6 รายการ</div>
+            </div>
+            <button class="btn btn-primary btn-sm">+ เพิ่มรายการ</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>รายการผ้า</th><th>ขนาด/สี</th><th style="text-align:right;width:140px;">Par Quantity</th><th style="text-align:right;width:140px;">เติมเมื่อต่ำกว่า</th><th style="width:60px;"></th></tr></thead>
+              <tbody>
+                <tr><td><strong>ผ้าปูที่นอน</strong></td><td>200×220 / ฟ้า</td><td style="text-align:right;"><input class="input" value="80" style="width:90px;text-align:right;"></td><td style="text-align:right;"><input class="input" value="50" style="width:90px;text-align:right;"></td><td><button class="btn-icon danger"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></button></td></tr>
+                <tr><td><strong>เสื้อผู้ป่วย M</strong></td><td>M / ม่วง</td><td style="text-align:right;"><input class="input" value="50" style="width:90px;text-align:right;"></td><td style="text-align:right;"><input class="input" value="30" style="width:90px;text-align:right;"></td><td><button class="btn-icon danger"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></button></td></tr>
+                <tr><td><strong>เสื้อผู้ป่วย L</strong></td><td>L / ม่วง</td><td style="text-align:right;"><input class="input" value="40" style="width:90px;text-align:right;"></td><td style="text-align:right;"><input class="input" value="25" style="width:90px;text-align:right;"></td><td><button class="btn-icon danger"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></button></td></tr>
+                <tr><td><strong>ผ้าห่ม</strong></td><td>150×210 / เทา</td><td style="text-align:right;"><input class="input" value="60" style="width:90px;text-align:right;"></td><td style="text-align:right;"><input class="input" value="40" style="width:90px;text-align:right;"></td><td><button class="btn-icon danger"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></button></td></tr>
+                <tr><td><strong>ผ้าขนหนู</strong></td><td>70×140 / ขาว</td><td style="text-align:right;"><input class="input" value="40" style="width:90px;text-align:right;"></td><td style="text-align:right;"><input class="input" value="25" style="width:90px;text-align:right;"></td><td><button class="btn-icon danger"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></button></td></tr>
+                <tr><td><strong>ปลอกหมอน</strong></td><td>50×70 / ขาว</td><td style="text-align:right;"><input class="input" value="20" style="width:90px;text-align:right;"></td><td style="text-align:right;"><input class="input" value="10" style="width:90px;text-align:right;"></td><td><button class="btn-icon danger"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="padding:14px 20px;background:var(--gray-50);display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--gray-200);">
+            <button class="btn btn-secondary">ยกเลิก</button>
+            <button class="btn btn-primary">บันทึก Par Level</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 5.1 Users ============ -->
+    <div class="view" id="view-set-users">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">5.1 ข้อมูลผู้ใช้งาน</h1>
+          <p class="page-subtitle">จัดการบัญชีผู้ใช้งาน แบ่ง Role เป็น Admin / Staff / Laundry</p>
+        </div>
+        <button class="btn btn-primary btn-lg">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          เพิ่มผู้ใช้งาน
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:80px;">จัดการ</th><th>ผู้ใช้งาน</th><th>อีเมล</th><th>Role</th><th>หน่วยงาน</th><th>เข้าใช้ล่าสุด</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="width:32px;height:32px;font-size:11px;">สย</div><div><strong>สยาม ธีรพงษ์</strong></div></div></td>
+                <td>syndome.th@gmail.com</td>
+                <td><span class="badge b-purple"><span class="badge-dot"></span>Admin</span></td>
+                <td>สำนักงานใหญ่</td>
+                <td class="date-cell">20/04/2569<small>14:30</small></td>
+                <td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td>
+              </tr>
+              <tr>
+                <td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="width:32px;height:32px;font-size:11px;background:linear-gradient(135deg,#fb923c,#ea580c);">สน</div><div><strong>สุนีย์ พรหมา</strong></div></div></td>
+                <td>sunee.pm@linenflow.co</td>
+                <td><span class="badge b-info"><span class="badge-dot"></span>Staff</span></td>
+                <td>แผนกบริหารจัดการผ้า</td>
+                <td class="date-cell">20/04/2569<small>11:20</small></td>
+                <td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td>
+              </tr>
+              <tr>
+                <td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="width:32px;height:32px;font-size:11px;background:linear-gradient(135deg,#34d399,#059669);">สม</div><div><strong>สมชาย รุ่งเรือง</strong></div></div></td>
+                <td>somchai.r@linenflow.co</td>
+                <td><span class="badge b-info"><span class="badge-dot"></span>Staff</span></td>
+                <td>ทีมขนส่ง</td>
+                <td class="date-cell">20/04/2569<small>09:15</small></td>
+                <td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td>
+              </tr>
+              <tr>
+                <td><button class="btn-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="width:32px;height:32px;font-size:11px;background:linear-gradient(135deg,#60a5fa,#2563eb);">มท</div><div><strong>โรงซักเมโทร</strong></div></div></td>
+                <td>metro-laundry@mail.co</td>
+                <td><span class="badge b-warning"><span class="badge-dot"></span>Laundry</span></td>
+                <td>โรงซักเมโทร (Partner)</td>
+                <td class="date-cell">20/04/2569<small>08:00</small></td>
+                <td><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 5.2 Roles / Permissions ============ -->
+    <div class="view" id="view-set-roles">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">5.2 สิทธิการใช้งาน (Roles &amp; Permissions)</h1>
+          <p class="page-subtitle">3 Role หลัก: <strong>Admin</strong> เห็นทุกอย่าง · <strong>Staff</strong> นับและส่งผ้า · <strong>Laundry</strong> ลงบันทึกรับ-ส่งผ้า</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">ตารางสิทธิการเข้าถึง</div>
+            <div class="card-subtitle">คลิก checkbox เพื่อเปิด/ปิดสิทธิแต่ละ Role</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th>ฟีเจอร์ / เมนู</th>
+                <th class="center" style="width:140px;"><span class="badge b-purple"><span class="badge-dot"></span>Admin</span></th>
+                <th class="center" style="width:140px;"><span class="badge b-info"><span class="badge-dot"></span>Staff</span></th>
+                <th class="center" style="width:140px;"><span class="badge b-warning"><span class="badge-dot"></span>Laundry</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="background:var(--gray-50);font-weight:600;"><td colspan="4">1. กระบวนการซัก</td></tr>
+              <tr><td style="padding-left:28px;">1.1 รับผ้าปนเปื้อน &amp; ชั่งน้ำหนัก</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+              <tr><td style="padding-left:28px;">1.2 ดู/อัพเดตใบงานโรงซัก</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td><td class="center"><input type="checkbox" class="checkbox" checked></td></tr>
+              <tr><td style="padding-left:28px;">1.3 บันทึกรับผ้าสะอาดคืน</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td></tr>
+
+              <tr style="background:var(--gray-50);font-weight:600;"><td colspan="4">2. In-house Distribution</td></tr>
+              <tr><td style="padding-left:28px;">2.1 Shelf Count ★</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+              <tr><td style="padding-left:28px;">2.2 จัดส่งผ้าสะอาด + ยืนยัน QR</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+              <tr><td style="padding-left:28px;">2.3 บันทึกทำความสะอาดรถเข็น</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+
+              <tr style="background:var(--gray-50);font-weight:600;"><td colspan="4">3. รายงาน</td></tr>
+              <tr><td style="padding-left:28px;">ดูรายงานทั้งหมด</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+              <tr><td style="padding-left:28px;">ดูรายงานส่งซักของตัวเอง</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td></tr>
+              <tr><td style="padding-left:28px;">ส่งออก Excel / PDF</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+
+              <tr style="background:var(--gray-50);font-weight:600;"><td colspan="4">4. ตั้งค่าข้อมูลหลัก</td></tr>
+              <tr><td style="padding-left:28px;">จัดการแผนก</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+              <tr><td style="padding-left:28px;">จัดการรายการผ้า (Item Master)</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+              <tr><td style="padding-left:28px;">ตั้ง Par Level</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+
+              <tr style="background:var(--gray-50);font-weight:600;"><td colspan="4">5. จัดการผู้ใช้งาน</td></tr>
+              <tr><td style="padding-left:28px;">เพิ่ม/แก้ไขผู้ใช้งาน</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+              <tr><td style="padding-left:28px;">กำหนดสิทธิ Role</td><td class="center"><input type="checkbox" class="checkbox" checked></td><td class="center"><input type="checkbox" class="checkbox"></td><td class="center"><input type="checkbox" class="checkbox"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:14px 20px;background:var(--gray-50);display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--gray-200);">
+          <button class="btn btn-secondary">ยกเลิก</button>
+          <button class="btn btn-primary" onclick="showToast('บันทึกสิทธิการใช้งาน', 'การเปลี่ยนแปลงจะมีผลเมื่อผู้ใช้เข้าระบบครั้งถัดไป')">บันทึกการเปลี่ยนแปลง</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ============ MODAL: 1.1 Pickup Soiled ============ -->
+<div class="modal-backdrop" id="pickupModal" onclick="if(event.target===this)closeModal('pickupModal')">
+  <div class="modal" style="max-width:640px;">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--gray-900);">รับผ้าปนเปื้อนจากแผนก</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:2px;">ระบบจะออก Transaction ID และพิมพ์ Tag ติดถุงผ้าอัตโนมัติ</div>
+      </div>
+      <button class="btn-icon" onclick="closeModal('pickupModal')"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="padding:20px 24px;">
+      <div class="form-grid-2" style="margin-bottom:16px;">
+        <div class="field">
+          <label class="field-label">แผนกที่ส่งผ้า (Source) <span class="required">*</span></label>
+          <select class="select"><option>— เลือกแผนก —</option><option selected>ICU อายุรกรรม</option><option>ER ฉุกเฉิน</option><option>OR ห้องผ่าตัด</option></select>
+        </div>
+        <div class="field">
+          <label class="field-label">โรงซัก (Destination) <span class="required">*</span></label>
+          <select class="select"><option selected>โรงซักเมโทร</option><option>โรงซักไวท์เลเบล</option></select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:16px;">
+        <label class="field-label">ประเภทถุงผ้า <span class="required">*</span></label>
+        <div class="bag-selector">
+          <div class="bag-option-card selected">
+            <div class="bag-visual red"></div>
+            <div class="bag-option-info">
+              <div class="bag-option-name">ถุงแดง</div>
+              <div class="bag-option-desc">ผ้าเสี่ยงติดเชื้อ / ปนเปื้อนรุนแรง</div>
+            </div>
+          </div>
+          <div class="bag-option-card">
+            <div class="bag-visual green"></div>
+            <div class="bag-option-info">
+              <div class="bag-option-name">ถุงเขียว</div>
+              <div class="bag-option-desc">ผ้าใช้งานทั่วไป</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label class="field-label" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+          <span>น้ำหนัก (จากตาชั่ง Digital) <span class="required">*</span></span>
+          <span class="scale-indicator" style="font-size:11px;padding:4px 10px;"><span class="dot-live"></span>LIVE</span>
+        </label>
+        <div class="weight-display">41.80<span class="unit">กก.</span></div>
+        <div style="font-size:12px;color:var(--gray-500);margin-top:6px;">
+          ค่าน้ำหนักดึงจาก Scale-01 อัตโนมัติ — วางถุงบนตาชั่งเพื่ออ่านค่าใหม่
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label">จำนวนถุง <span class="required">*</span></label>
+          <input class="input" type="number" value="3">
+        </div>
+        <div class="field">
+          <label class="field-label">หมายเหตุ</label>
+          <input class="input" placeholder="ระบุรายละเอียด (ถ้ามี)">
+        </div>
+      </div>
+    </div>
+    <div style="padding:14px 20px;background:var(--gray-50);border-top:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:12px;color:var(--gray-500);">
+        <strong>Transaction ID (ร่าง):</strong> <code style="background:white;padding:2px 6px;border-radius:4px;">WASH-20260420-00003</code>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" onclick="closeModal('pickupModal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="closeModal('pickupModal'); showToast('บันทึกและพิมพ์ Tag เรียบร้อย', 'Transaction WASH-20260420-00003 · น้ำหนัก 41.80 กก.')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          บันทึก + พิมพ์ Tag
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: 2.1 Save Shelf Count ============ -->
+<div class="modal-backdrop" id="saveShelfModal" onclick="if(event.target===this)closeModal('saveShelfModal')">
+  <div class="modal">
+    <div class="modal-icon success">✓</div>
+    <div class="modal-title">บันทึก Shelf Count &amp; สร้างใบเบิกอัตโนมัติ?</div>
+    <div class="modal-desc">
+      <div style="background:var(--gray-50);border-radius:8px;padding:12px 16px;text-align:left;margin:0 0 12px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:var(--gray-600);">แผนก</span><strong>ICU อายุรกรรม</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:var(--gray-600);">Par Level</span><strong>200 ชิ้น</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:var(--gray-600);">นับได้จริง</span><strong>146 ชิ้น</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--gray-600);">ขาด</span><strong style="color:var(--danger);">54 ชิ้น (3 รายการ)</strong></div>
+      </div>
+      ระบบจะสร้างใบเบิกผ้าอัตโนมัติ <code style="background:var(--gray-100);padding:2px 6px;border-radius:4px;">REQ-20260420-0015</code> ส่งต่อไปหน้า 2.2 จัดส่งผ้าสะอาด
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('saveShelfModal')">ยกเลิก</button>
+      <button class="btn btn-success" onclick="closeModal('saveShelfModal'); showToast('บันทึก Shelf Count เรียบร้อย', 'สร้างใบเบิก REQ-20260420-0015 แล้ว ดูหน้า 2.2')">ยืนยันบันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: 2.2 Deliver with QR ============ -->
+<div class="modal-backdrop" id="deliverModal" onclick="if(event.target===this)closeModal('deliverModal')">
+  <div class="modal" style="max-width:520px;">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--gray-900);">ยืนยันการจัดส่ง</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:2px;">REQ-20260420-0015 → ICU อายุรกรรม</div>
+      </div>
+      <button class="btn-icon" onclick="closeModal('deliverModal')"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="padding:24px;">
+      <div style="background:var(--gray-50);border-radius:8px;padding:14px 16px;margin-bottom:20px;">
+        <div style="font-size:13px;color:var(--gray-600);margin-bottom:6px;">รายการในใบเบิก</div>
+        <div style="font-size:13px;line-height:1.8;">
+          • ผ้าปูที่นอน × <strong>18 ชิ้น</strong><br>
+          • เสื้อผู้ป่วย M × <strong>12 ชิ้น</strong><br>
+          • ผ้าขนหนู × <strong>24 ชิ้น</strong>
+          <div style="border-top:1px solid var(--gray-200);margin-top:8px;padding-top:8px;"><strong>รวม 54 ชิ้น</strong></div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="font-size:13px;color:var(--gray-600);margin-bottom:8px;">📱 ให้แผนกปลายทางสแกน QR เพื่อยืนยันรับผ้า</div>
+        <div class="qr-box" style="display:inline-flex;">
+          <div class="qr-code"><div class="qr-code-inner"></div></div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:10px;font-family:monospace;">REQ-20260420-0015</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div>เมื่อปลายทางสแกน QR สำเร็จ ระบบจะปรับสต๊อกของแผนกให้ตรงกับ Par Level โดยอัตโนมัติ</div>
+      </div>
+    </div>
+    <div style="padding:14px 20px;background:var(--gray-50);border-top:1px solid var(--gray-200);display:flex;gap:8px;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('deliverModal')">ยกเลิก</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="closeModal('deliverModal'); showToast('ยืนยันการจัดส่งเรียบร้อย', 'รอปลายทางสแกน QR เพื่อรับผ้า')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        ยืนยันจัดส่ง &amp; เปิด QR
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <div class="toast-content">
+    <div class="toast-title" id="toastTitle">สำเร็จ</div>
+    <div class="toast-desc" id="toastDesc">–</div>
+  </div>
+</div>
+
+<script>
+  const labels = {
+    'dashboard': { parent: 'ภาพรวม', page: 'แดชบอร์ด' },
+    'shelf-count': { parent: 'การทำงานหลัก', page: '1. Shelf Count' },
+    'pickup-soiled': { parent: 'การทำงานหลัก', page: '2. สร้างรายการซัก' },
+    'send-laundry': { parent: 'การทำงานหลัก', page: 'ส่งไปโรงซัก' },
+    'receive-clean': { parent: 'การทำงานหลัก', page: 'รับผ้าสะอาดคืน' },
+    'distribution': { parent: 'การทำงานหลัก', page: '3. ส่ง' },
+    'cart-cleaning': { parent: 'การทำงานหลัก', page: 'ทำความสะอาดรถเข็น' },
+    'report-shelf': { parent: 'รายงาน', page: '3.1 Shelf Count Report' },
+    'report-deliver': { parent: 'รายงาน', page: '3.2 รายงานส่งผ้าสะอาด' },
+    'report-wash': { parent: 'รายงาน', page: '3.3 รายงานส่งซัก' },
+    'report-loss': { parent: 'รายงาน', page: '3.4 รายงานผ้าขาด' },
+    'report-discard': { parent: 'รายงาน', page: '3.5 รายงานผ้าชำรุด' },
+    'set-dept': { parent: 'ตั้งค่า', page: '4.1 หน่วยงาน' },
+    'set-linen': { parent: 'ตั้งค่า', page: '4.2 รายการผ้า' },
+    'set-par': { parent: 'ตั้งค่า', page: '4.3 Par Level' },
+    'set-users': { parent: 'ผู้ใช้งาน', page: '5.1 ข้อมูลผู้ใช้งาน' },
+    'set-roles': { parent: 'ผู้ใช้งาน', page: '5.2 สิทธิการใช้งาน' },
+  };
+
+  function navTo(viewId, el) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById('view-' + viewId);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('.nav-item, .nav-sub').forEach(n => n.classList.remove('active'));
+    if (el) {
+      el.classList.add('active');
+      const parent = el.closest('.nav-submenu')?.previousElementSibling;
+      if (parent) parent.classList.add('open');
+    } else if (viewId === 'dashboard') {
+      document.querySelector('.nav-item[onclick*="dashboard"]')?.classList.add('active');
+    }
+
+    const info = labels[viewId];
+    if (info) {
+      document.getElementById('breadcrumb').innerHTML =
+        `<a href="#">หน้าหลัก</a><span class="sep">/</span>${info.parent}<span class="sep">/</span><span>${info.page}</span>`;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('sidebar').classList.remove('open');
+  }
+
+  function toggleSubmenu(el) {
+    const wasOpen = el.classList.contains('open');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('open'));
+    if (!wasOpen) el.classList.add('open');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function showToast(title, desc) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastDesc').textContent = desc;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // Shelf Count: stepper + diff calc
+  function adjustCount(btn, delta) {
+    const input = btn.parentElement.querySelector('.count-input');
+    input.value = Math.max(0, parseInt(input.value || '0') + delta);
+    calcDiff(input);
+  }
+
+  function calcDiff(input) {
+    const par = parseInt(input.dataset.par || '0');
+    const physical = parseInt(input.value || '0');
+    const diff = physical - par;
+    const row = input.closest('tr');
+    const diffCell = row.querySelectorAll('td')[3].querySelector('.diff-pill');
+    const statusBadge = row.querySelectorAll('td')[4].querySelector('.badge');
+
+    if (!diffCell) return;
+    if (diff === 0) {
+      diffCell.className = 'diff-pill diff-ok';
+      diffCell.textContent = '0';
+      statusBadge.className = 'badge b-success';
+      statusBadge.innerHTML = '<span class="badge-dot"></span>ครบ';
+    } else if (diff < 0) {
+      diffCell.className = 'diff-pill diff-short';
+      diffCell.textContent = diff;
+      statusBadge.className = 'badge b-danger';
+      statusBadge.innerHTML = '<span class="badge-dot"></span>ต้องเบิก';
+    } else {
+      diffCell.className = 'diff-pill diff-over';
+      diffCell.textContent = '+' + diff;
+      statusBadge.className = 'badge b-warning';
+      statusBadge.innerHTML = '<span class="badge-dot"></span>เกิน';
+    }
+  }
+
+  // Department list selection
+  document.querySelectorAll('.dept-list-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.dept-list-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Bag option selection
+  document.querySelectorAll('.bag-option-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const siblings = card.parentElement.querySelectorAll('.bag-option-card');
+      siblings.forEach(s => s.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+</script>
+</body>
+</html>
